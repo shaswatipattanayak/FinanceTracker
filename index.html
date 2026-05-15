@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>BooleanBank — Personal Finance Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="tut-overlay">
+  <div class="tut-card">
+    <div class="tut-header">
+      <h1>👋 Welcome to BooleanBank</h1>
+      <p>A quick guide to help you manage your finances like a pro</p>
+    </div>
+    <div class="tut-body">
+      <div class="tut-steps">
+        <div class="tut-step"><div class="tut-num">1</div><div><h4>Set Your Budget</h4><p>Click the "Set Budget" tab in the form panel and enter your monthly budget. It updates the progress bar instantly.</p></div></div>
+        <div class="tut-step"><div class="tut-num">2</div><div><h4>Add Expenses & Income</h4><p>Use the Add Transaction form. Choose Expense or Income type, fill title, amount, category and date, then click Add.</p></div></div>
+        <div class="tut-step"><div class="tut-num">3</div><div><h4>View Summary Cards</h4><p>The 4 cards at the top always show your budget, total spent, total income, and remaining balance in real time.</p></div></div>
+        <div class="tut-step"><div class="tut-num">4</div><div><h4>Search & Filter</h4><p>Above the transaction list, search by name, filter by category or type, and toggle the date sort direction.</p></div></div>
+        <div class="tut-step"><div class="tut-num">5</div><div><h4>Edit or Delete</h4><p>Hover any transaction — click ✏️ to edit it in the form, or 🗑️ to delete. A confirmation appears before deletion.</p></div></div>
+        <div class="tut-step"><div class="tut-num">6</div><div><h4>Analytics Page</h4><p>Click Analytics in the sidebar to see doughnut, bar, and line charts plus a full category breakdown with amounts.</p></div></div>
+        <div class="tut-step"><div class="tut-num">7</div><div><h4>Export Data</h4><p>Go to Settings or click "Export" in the topbar to download your transactions as CSV or JSON at any time.</p></div></div>
+        <div class="tut-step"><div class="tut-num">8</div><div><h4>Dark / Light Theme</h4><p>Toggle between dark and light mode from the bottom of the sidebar. Your preference is saved automatically.</p></div></div>
+      </div>
+      <button class="tut-btn" onclick="closeTutorial()">🚀 Let's Get Started!</button>
+      <div class="tut-skip" onclick="closeTutorial()">Skip tutorial</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-ov" id="confirm-modal">
+  <div class="modal-box">
+    <h3>🗑️ Delete Transaction?</h3>
+    <p>This will permanently remove the transaction. This action cannot be undone.</p>
+    <div class="modal-acts">
+      <button class="m-cancel" onclick="closeModal()">Cancel</button>
+      <button class="m-confirm" id="confirm-btn">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast">
+  <span class="toast-ico" id="toast-ico">✅</span>
+  <span class="toast-txt" id="toast-txt">Done!</span>
+  <span class="toast-x" onclick="hideToast()">✕</span>
+</div>
+
+<div class="sb-ov" id="sb-ov" onclick="closeSidebar()"></div>
+
+<div class="app">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">💳</div>
+      <div class="sb-logo-text">Boolean<span>Bank</span></div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-section">Main</div>
+      <div class="nav-item active" onclick="gotoPage('dashboard',this)"><div class="nav-icon">🏠</div>Dashboard</div>
+      <div class="nav-item" onclick="gotoPage('analytics',this)"><div class="nav-icon">📊</div>Analytics</div>
+      <div class="sb-section" style="margin-top:.5rem">Manage</div>
+      <div class="nav-item" onclick="gotoPage('budgets',this)"><div class="nav-icon">🎯</div>Budgets</div>
+      <div class="nav-item" onclick="gotoPage('settings',this)"><div class="nav-icon">⚙️</div>Settings</div>
+      <div class="sb-section" style="margin-top:.5rem">Help</div>
+      <div class="nav-item" onclick="showTutorial()"><div class="nav-icon">❓</div>How to Use</div>
+    </nav>
+    <div class="sb-bottom">
+      <button class="theme-btn" onclick="toggleTheme()">
+        <span id="theme-ico">☀️</span><span id="theme-lbl">Light Mode</span>
+      </button>
+    </div>
+  </aside>
+
+  <div style="display:flex;flex-direction:column;min-height:100vh">
+
+    <div class="topbar">
+      <div class="hamburger" onclick="openSidebar()">☰</div>
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-right">
+        <div class="month-pill" id="month-pill">—</div>
+        <button class="tbtn tbtn-ghost" onclick="exportCSV()">📤 Export</button>
+        <button class="tbtn tbtn-solid" onclick="focusForm()">+ Add</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <div class="page active" id="page-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card c-green">
+            <div class="stat-top"><div class="stat-lbl">Monthly Budget</div><div class="stat-ico">💰</div></div>
+            <div class="stat-val" id="s-budget">₹0.00</div>
+            <div class="stat-sub">Set below in form</div>
+          </div>
+          <div class="stat-card c-red">
+            <div class="stat-top"><div class="stat-lbl">Total Spent</div><div class="stat-ico">💸</div></div>
+            <div class="stat-val" id="s-spent">₹0.00</div>
+            <div class="stat-sub" id="s-spent-sub">0 expenses logged</div>
+          </div>
+          <div class="stat-card c-blue">
+            <div class="stat-top"><div class="stat-lbl">Total Income</div><div class="stat-ico">📈</div></div>
+            <div class="stat-val" id="s-income">₹0.00</div>
+            <div class="stat-sub" id="s-income-sub">0 income entries</div>
+          </div>
+          <div class="stat-card c-amber">
+            <div class="stat-top"><div class="stat-lbl">Remaining</div><div class="stat-ico">🏦</div></div>
+            <div class="stat-val" id="s-remaining">₹0.00</div>
+            <div class="stat-sub" id="s-remaining-sub">Budget not set</div>
+          </div>
+        </div>
+
+        <div class="budget-sec">
+          <div class="budget-top">
+            <h3>📊 Budget Progress</h3>
+            <div class="bm-meta">
+              <span class="bm-item">Spent: <strong id="bm-spent">₹0</strong></span>
+              <span class="bm-item">Budget: <strong id="bm-budget">₹0</strong></span>
+              <span class="bm-item">Left: <strong id="bm-left">₹0</strong></span>
+            </div>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="budget-bar" style="width:0%"></div></div>
+          <div class="bar-foot" id="bar-pct">0% used — set a budget to track progress</div>
+        </div>
+
+        <div class="main-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>💳 Transactions <span class="panel-badge" id="txn-badge">0</span></h3>
+            </div>
+            <div class="filter-row">
+              <div class="search-box">
+                <span class="search-ico">🔍</span>
+                <input type="text" id="search-in" placeholder="Search…" oninput="renderList()"/>
+              </div>
+              <select class="fsel" id="f-cat" onchange="renderList()">
+                <option value="">All Categories</option>
+                <option value="food">🍔 Food</option>
+                <option value="transport">🚗 Transport</option>
+                <option value="shopping">🛍️ Shopping</option>
+                <option value="health">💊 Health</option>
+                <option value="utilities">⚡ Utilities</option>
+                <option value="education">📚 Education</option>
+                <option value="entertainment">🎬 Entertainment</option>
+                <option value="income">💰 Income</option>
+                <option value="other">📦 Other</option>
+              </select>
+              <select class="fsel" id="f-type" onchange="renderList()">
+                <option value="">All Types</option>
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+              <button class="sort-btn desc" id="sort-btn" onclick="toggleSort()">Date</button>
+            </div>
+            <div class="txn-list" id="txn-list"></div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:1rem">
+            <div class="form-panel" id="form-panel">
+              <div class="form-tabs">
+                <div class="form-tab active" id="tab-add" onclick="switchTab('add')">➕ Add Transaction</div>
+                <div class="form-tab" id="tab-budget" onclick="switchTab('budget')">🎯 Set Budget</div>
+              </div>
+
+              <div id="body-add" class="form-body">
+                <input type="hidden" id="edit-id"/>
+                <div class="fg">
+                  <label>Transaction Type</label>
+                  <div class="type-toggle">
+                    <div class="type-btn expense active" id="btn-expense" onclick="setType('expense')">💸 Expense</div>
+                    <div class="type-btn income" id="btn-income" onclick="setType('income')">💵 Income</div>
+                  </div>
+                </div>
+                <div class="fg">
+                  <label>Title</label>
+                  <input type="text" id="f-title" placeholder="e.g. Lunch, Salary, Taxi…" maxlength="60"/>
+                </div>
+                <div class="fg-row">
+                  <div class="fg">
+                    <label>Amount (₹)</label>
+                    <input type="number" id="f-amount" placeholder="0.00" min="0" step="0.01"/>
+                  </div>
+                  <div class="fg">
+                    <label>Date</label>
+                    <input type="date" id="f-date"/>
+                  </div>
+                </div>
+                <div class="fg">
+                  <label>Category</label>
+                  <select id="f-category">
+                    <option value="">— Select category —</option>
+                    <option value="food">🍔 Food & Dining</option>
+                    <option value="transport">🚗 Transport</option>
+                    <option value="shopping">🛍️ Shopping</option>
+                    <option value="health">💊 Health & Medical</option>
+                    <option value="utilities">⚡ Utilities & Bills</option>
+                    <option value="education">📚 Education</option>
+                    <option value="entertainment">🎬 Entertainment</option>
+                    <option value="income">💰 Income / Salary</option>
+                    <option value="other">📦 Other</option>
+                  </select>
+                </div>
+                <div class="fg">
+                  <label>Note (optional)</label>
+                  <textarea id="f-note" placeholder="Any additional details…"></textarea>
+                </div>
+                <button class="submit-btn exp-btn" id="submit-btn" onclick="submitForm()">Add Expense</button>
+                <button class="cancel-btn" id="cancel-btn" style="display:none" onclick="cancelEdit()">✕ Cancel Editing</button>
+              </div>
+
+              <div id="body-budget" class="form-body" style="display:none">
+                <div class="fg">
+                  <label>Monthly Budget Amount (₹)</label>
+                  <div class="budget-input-row">
+                    <input type="number" id="b-in" placeholder="e.g. 15000" min="0"/>
+                    <button class="bset-btn" onclick="setBudget()">Set Budget</button>
+                  </div>
+                </div>
+                <div class="budget-display-box">
+                  <div class="bdb-label">Current Budget</div>
+                  <div class="bdb-value" id="bdb-value">₹0.00</div>
+                  <div class="bdb-hint">Set to 0 to remove the budget limit</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mini-chart-wrap">
+              <h3>🥧 Spending Breakdown</h3>
+              <div class="mini-chart-canvas"><canvas id="mini-donut"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-analytics">
+        <div style="margin-bottom:1.1rem">
+          <h2 style="font-size:1.1rem;font-weight:800">📊 Analytics</h2>
+          <p style="font-size:.8rem;color:var(--text3);margin-top:.25rem">Visual breakdown of your financial patterns</p>
+        </div>
+        <div class="charts-grid">
+          <div class="chart-card"><h3>🥧 Spending by Category</h3><div class="chart-canvas-wrap"><canvas id="donut-chart"></canvas></div></div>
+          <div class="chart-card"><h3>📅 Last 7 Days Spending</h3><div class="chart-canvas-wrap"><canvas id="bar-chart"></canvas></div></div>
+        </div>
+        <div class="chart-full">
+          <h3>📈 Monthly Trend (Last 6 Months)</h3>
+          <div class="chart-full-canvas"><canvas id="line-chart"></canvas></div>
+        </div>
+        <div style="font-size:.875rem;font-weight:700;margin-bottom:.75rem">📦 Category Breakdown</div>
+        <div class="cat-grid" id="cat-grid"></div>
+      </div>
+
+      <div class="page" id="page-budgets">
+        <div style="margin-bottom:1.1rem">
+          <h2 style="font-size:1.1rem;font-weight:800">🎯 Budget Manager</h2>
+          <p style="font-size:.8rem;color:var(--text3);margin-top:.25rem">Monitor and control your spending limits</p>
+        </div>
+        <div class="budgets-grid">
+          <div class="panel" style="padding:1.1rem">
+            <h3 style="font-size:.875rem;font-weight:700;margin-bottom:.875rem">💰 Monthly Budget</h3>
+            <div class="fg"><label>Set Budget (₹)</label>
+              <div class="budget-input-row">
+                <input type="number" id="b2-in" placeholder="e.g. 20000" min="0"/>
+                <button class="bset-btn" onclick="setBudget2()">Set</button>
+              </div>
+            </div>
+            <div class="bar-track" style="margin-top:.875rem"><div class="bar-fill" id="b2-bar" style="width:0%"></div></div>
+            <div style="display:flex;justify-content:space-between;margin-top:.4rem;font-size:.75rem;color:var(--text3)">
+              <span>Spent: <strong style="color:var(--text)" id="b2-spent">₹0</strong></span>
+              <span id="b2-pct">0%</span>
+              <span>Budget: <strong style="color:var(--text)" id="b2-budget">₹0</strong></span>
+            </div>
+          </div>
+          <div class="panel" style="padding:1.1rem">
+            <h3 style="font-size:.875rem;font-weight:700;margin-bottom:.875rem">📊 Spending by Category</h3>
+            <div id="cat-bar-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-settings">
+        <div style="margin-bottom:1.1rem">
+          <h2 style="font-size:1.1rem;font-weight:800">⚙️ Settings</h2>
+          <p style="font-size:.8rem;color:var(--text3);margin-top:.25rem">Customize your FinTrack Pro experience</p>
+        </div>
+        <div class="settings-grid">
+          <div class="settings-card">
+            <h3>🎨 Appearance</h3>
+            <div class="setting-row">
+              <div><div class="sr-label">Dark Mode</div><div class="sr-desc">Toggle dark/light theme</div></div>
+              <div class="toggle on" id="dark-toggle" onclick="toggleTheme()"></div>
+            </div>
+          </div>
+          <div class="settings-card">
+            <h3>💱 Currency</h3>
+            <div class="setting-row">
+              <div><div class="sr-label">Currency Symbol</div><div class="sr-desc">Used across the app</div></div>
+              <select class="curr-sel" id="curr-sel" onchange="setCurrency(this.value)">
+                <option value="₹">₹ INR</option>
+                <option value="$">$ USD</option>
+                <option value="€">€ EUR</option>
+                <option value="£">£ GBP</option>
+                <option value="¥">¥ JPY</option>
+              </select>
+            </div>
+          </div>
+          <div class="settings-card">
+            <h3>📤 Data Export</h3>
+            <div class="setting-row">
+              <div><div class="sr-label">Export CSV</div><div class="sr-desc">Download as spreadsheet</div></div>
+              <button class="export-btn" onclick="exportCSV()">Export CSV</button>
+            </div>
+            <div class="setting-row">
+              <div><div class="sr-label">Export JSON</div><div class="sr-desc">Download raw data</div></div>
+              <button class="export-btn" onclick="exportJSON()">Export JSON</button>
+            </div>
+          </div>
+          <div class="settings-card">
+            <h3>⚠️ Danger Zone</h3>
+            <div class="setting-row">
+              <div><div class="sr-label">Clear All Data</div><div class="sr-desc">Delete every transaction</div></div>
+              <button class="danger-btn" onclick="clearAll()">Clear All</button>
+            </div>
+            <div class="setting-row">
+              <div><div class="sr-label">Reset Budget</div><div class="sr-desc">Set budget back to zero</div></div>
+              <button class="danger-btn" onclick="resetBudget()">Reset</button>
+            </div>
+          </div>
+          <div class="settings-card" style="grid-column:1/-1">
+            <h3>❓ Help & Tutorial</h3>
+            <div class="setting-row">
+              <div><div class="sr-label">Show Tutorial</div><div class="sr-desc">View the getting started guide again</div></div>
+              <button class="export-btn" onclick="showTutorial()">Show Guide</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
